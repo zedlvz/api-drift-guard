@@ -29,18 +29,18 @@ This repository follows the open [Agent Skills specification](https://agentskill
 
 ### 3. 安装方式
 
-#### 3.1 通过 `npx skills add` 安装（未在本地实测，以实际支持情况为准）
+#### 3.1 通过 `npx skills add` 安装（已针对公开 GitHub 仓库实测通过）
 
-以下命令依据公开 `skills` CLI 文档编写，**本项目尚未在真实 GitHub 仓库上运行验证该 CLI，实际参数、交互与目录落点以你本地安装版本的支持情况为准**：
+以下命令中的仓库简写与 `--skill` / `--agent` 参数**已在本公开仓库 `zedlvz/api-drift-guard` 上用 Node.js v22.23.2 实测通过**：安装器成功克隆仓库，将完整技能目录（含 `scripts/` 和 `references/`）复制到目标项目的 `.agents/skills/api-drift-guard/`，并生成 `skills-lock.json`。其他客户端参数与目录落点以你本地安装版本的支持情况为准：
 
 ```bash
-# 仓库发布到 GitHub 后，将 zedlvz/api-drift-guard 替换为真实仓库（公开 CLI 文档要求安装器自身 Node.js >= 22.20）
+# 直接指向已发布的公开仓库（公开 CLI 安装器要求自身 Node.js >= 22.20）
 npx skills add zedlvz/api-drift-guard --skill api-drift-guard --agent claude-code
 
 # 用户级（全局）安装并跳过交互确认
 npx skills add zedlvz/api-drift-guard --skill api-drift-guard --agent codex --global -y
 
-# 也可指向仓库内具体技能目录 URL（示例形式，以实际支持情况为准）
+# 也可指向仓库内具体技能目录 URL（标准 tree URL 示例形式，未单独实测）
 npx skills add https://github.com/zedlvz/api-drift-guard/tree/main/skills/api-drift-guard
 ```
 
@@ -224,7 +224,7 @@ node --test tests/run-tests.mjs
 6. **映射遗漏与多余 TS 类型**：模式 B 从 OpenAPI schemas 出发匹配 TS，未映射或 TS 端额外定义的模型不会作为接口差异报错（`coverage` 会显示声明总数，需结合业务确认哪些类型属于对外契约）。
 7. **鉴权、Header、Cookie、校验规则细节**：当前重点比对参数存在性、必填性、请求/响应 Schema、枚举、格式和可空性；复杂 `securitySchemes` 鉴权流程、`readOnly`/`writeOnly` 业务语义、`minLength`/`pattern`/`minimum` 数值约束变化等需另行人工复核。
 8. **微服务/多环境契约来源**：确认你选中的 baseline 确实代表线上/服务端真实契约，避免拿前端 mock 文件互相比较得出“假一致”。
-9. **GitHub 发布卫生**：推送公开仓库前，确认工作区日志 `.workbuddy/memory/2026-12-25.md` **未被纳入 Git 提交**。本仓库 `.gitignore` 已忽略它，但若曾被 `git add -f` 或提前追踪，仍需执行 `git rm --cached .workbuddy/memory/2026-12-25.md` 清除索引，并用 `git ls-files` 复核。
+9. **GitHub 发布卫生**：推送公开仓库前，确认工作区日志 `.workbuddy/memory/2026-12-25.md` **未被纳入 Git 提交**。本仓库 `.gitignore` 已忽略整个 `.workbuddy/` 目录，但若曾被 `git add -f` 或提前追踪，仍需执行 `git rm --cached .workbuddy/memory/2026-12-25.md` 清除索引，并用 `git ls-files` 复核。
 
 ---
 
@@ -247,18 +247,18 @@ node --test tests/run-tests.mjs
 
 ### 3. Installation
 
-#### 3.1 `npx skills add` (NOT locally tested — subject to actual CLI support)
+#### 3.1 `npx skills add` (verified end-to-end against the published public repo)
 
-The commands below are written from the public `skills` CLI documentation. **They have not been run end-to-end against a published GitHub repository for this project; exact flags, prompts, and target paths depend on your installed CLI version.**
+The repository shorthand and `--skill` / `--agent` flags below **were verified end-to-end against the public `zedlvz/api-drift-guard` repository on Node.js v22.23.2**: the CLI cloned the repo, copied the full skill directory (including `scripts/` and `references/`) into `.agents/skills/api-drift-guard/`, and generated `skills-lock.json`. Flags and target paths for other agents still depend on your installed CLI version.
 
 ```bash
-# Requires Node.js >= 22.20 for the public `skills` installer itself. Replace zedlvz/api-drift-guard.
+# Requires Node.js >= 22.20 for the public `skills` installer itself; repo is already published.
 npx skills add zedlvz/api-drift-guard --skill api-drift-guard --agent claude-code
 
 # User-level (global) install, non-interactive
 npx skills add zedlvz/api-drift-guard --skill api-drift-guard --agent codex --global -y
 
-# Direct tree URL form (example; verify against your CLI version)
+# Direct tree URL form (standard example; not separately tested here)
 npx skills add https://github.com/zedlvz/api-drift-guard/tree/main/skills/api-drift-guard
 ```
 
@@ -430,8 +430,8 @@ Review these items manually before treating a report as merge-ready:
 
 ## GitHub 发布前检查 / Pre-publish Checklist
 
-1. **仓库初始化与远程地址**：当前目录尚未执行 `git init`。发布时初始化 Git，并先把 README 中的 `zedlvz/api-drift-guard` 占位替换为真实 GitHub 仓库地址，再实测一次 `npx skills add`（当前 README 已明确标注未实测）。
-   Initialize git (not initialized in this workspace yet) and replace `zedlvz/api-drift-guard` placeholders before testing `npx skills add` against the real public repository.
+1. **仓库初始化与远程地址（已完成）**：仓库已初始化 Git、绑定 `origin` 并发布到 [github.com/zedlvz/api-drift-guard](https://github.com/zedlvz/api-drift-guard)；README 中的真实仓库地址已填写，`npx skills add` 已实测通过。后续若更换仓库名或技能目录结构，需同步更新 README 并重测安装命令。
+   Done: git is initialized, `origin` is set to https://github.com/zedlvz/api-drift-guard, README points to the real repository, and `npx skills add zedlvz/api-drift-guard` has passed an end-to-end install test. Re-test if the repo name or skill path ever changes.
 2. **日志不纳入提交（关键项）**：`.gitignore` 已忽略整个 `.workbuddy/` 目录，但发布前仍须运行以下命令确认它未被追踪或暂存：
    Verify the local daily log is neither tracked nor staged:
 
