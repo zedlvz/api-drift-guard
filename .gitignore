@@ -1,0 +1,17 @@
+# OS and dependency directories
+.DS_Store
+node_modules/
+
+# Local temporary directories and report outputs
+tmp/
+.tmp/
+reports/
+*.report.json
+*.report.txt
+
+# WorkBuddy local workspace state
+.workbuddy/
+
+# Locally generated skill archives (attach to GitHub Releases instead)
+api-drift-guard.zip
+api-drift-guard.skill
