@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info:
+  title: Order API
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    OrderResponse:
+      type: object
+      required: [id, age, name, status, role]
+      properties:
+        id:
+          type: integer
+        age:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum: [active, suspended]
+        role:
+          type: string
+          enum: [viewer, editor, admin]

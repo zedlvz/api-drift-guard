@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: User Service
+  version: 1.0.0
+paths:
+  /legacy:
+    get:
+      summary: Deprecated legacy endpoint
+      responses:
+        '200':
+          description: OK
+  /users/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicUser'
+  /users:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username:
+                  type: string
+      responses:
+        '201':
+          description: Created
+components:
+  schemas:
+    PublicUser:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
