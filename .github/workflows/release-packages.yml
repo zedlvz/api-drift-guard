@@ -1,0 +1,48 @@
+name: Build and publish skill packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release-packages.yml'
+      - 'skills/api-drift-guard/**'
+      - 'LICENSE'
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run acceptance tests
+        run: node --test tests/run-tests.mjs
+
+      - name: Build install archives
+        run: |
+          set -euo pipefail
+          mkdir -p staging/api-drift-guard
+          cp -r skills/api-drift-guard/. staging/api-drift-guard/
+          cp LICENSE staging/api-drift-guard/LICENSE
+          (cd staging && zip -r -X ../api-drift-guard.zip api-drift-guard)
+          cp api-drift-guard.zip api-drift-guard.skill
+          sha256sum api-drift-guard.zip api-drift-guard.skill > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v0.1.0"
+          NOTES="完整技能安装包：api-drift-guard.zip 与 api-drift-guard.skill 内容完全相同，解压后顶层为 api-drift-guard/ 目录（含 SKILL.md、scripts/、references/ 和 LICENSE）。SHA256SUMS.txt 为 SHA-256 校验值。仓库安装：npx skills add zedlvz/api-drift-guard"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" api-drift-guard.zip api-drift-guard.skill SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" api-drift-guard.zip api-drift-guard.skill SHA256SUMS.txt --target "$GITHUB_SHA" --title "api-drift-guard v0.1.0" --notes "$NOTES"
+          fi
